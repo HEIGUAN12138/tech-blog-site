@@ -6,62 +6,190 @@
 <title>个人任务看板</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#f3f4f6; color:#1f2937; min-height:100vh; }
-header { background:#fff; border-bottom:1px solid #e5e7eb; padding:20px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-header h1 { font-size:20px; font-weight:700; }
-.stats { display:flex; gap:16px; font-size:13px; color:#6b7280; }
-.stats span { background:#f3f4f6; padding:4px 10px; border-radius:999px; }
-main { max-width:800px; margin:24px auto; padding:0 16px; }
-.domain { margin-bottom:28px; }
-.domain-title { font-size:16px; font-weight:600; padding:6px 0 6px 12px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
-.count { font-size:12px; color:#9ca3af; font-weight:400; }
-.card { background:#fff; border-radius:10px; padding:18px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
-.card.done { opacity:.6; }
-.card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
-.badge { color:#fff; font-size:11px; padding:2px 8px; border-radius:999px; font-weight:600; }
-.importance { font-size:12px; color:#6b7280; }
-.card-title { font-size:15px; font-weight:600; margin-bottom:6px; }
-.meta { font-size:12px; color:#9ca3af; margin-bottom:10px; }
-.field { font-size:13px; color:#4b5563; margin-bottom:6px; line-height:1.6; }
-.label { display:inline-block; font-size:11px; color:#9ca3af; background:#f3f4f6; padding:1px 6px; border-radius:4px; margin-right:6px; font-weight:600; }
-footer { text-align:center; padding:20px; font-size:11px; color:#d1d5db; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#f8f9fb; color:#1f2937; min-height:100vh; }
+header { background:#fff; border-bottom:1px solid #e5e7eb; padding:16px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+header h1 { font-size:18px; font-weight:700; }
+.stats { display:flex; gap:12px; font-size:12px; color:#6b7280; }
+.stats span { background:#f3f4f6; padding:3px 10px; border-radius:999px; }
+.legend { display:flex; gap:16px; margin:16px 24px 0; flex-wrap:wrap; }
+.legend-item { display:flex; align-items:center; gap:5px; font-size:12px; color:#6b7280; }
+.legend-dot { width:10px; height:10px; border-radius:50%; }
+main { max-width:900px; margin:0 auto; padding:0 16px 40px; }
+
+/* ---- 月历 ---- */
+.cal-header { display:flex; align-items:center; justify-content:space-between; margin:20px 0 12px; }
+.cal-header h2 { font-size:16px; font-weight:700; cursor:default; }
+.nav-btn { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:6px 14px; cursor:pointer; font-size:14px; color:#374151; }
+.nav-btn:hover { background:#f3f4f6; }
+.nav-btn:disabled { opacity:.3; cursor:default; }
+#today-btn { background:#3b82f6; color:#fff; border-color:#3b82f6; font-size:12px; padding:4px 12px; border-radius:6px; cursor:pointer; margin-left:8px; }
+#today-btn:hover { background:#2563eb; }
+
+table { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+thead th { padding:10px 4px; font-size:11px; font-weight:600; color:#9ca3af; text-align:center; border-bottom:1px solid #f3f4f6; }
+thead th.weekend { color:#ef4444; }
+.day-cell { height:72px; width:14.28%; vertical-align:top; padding:4px; border:1px solid #f3f4f6; cursor:pointer; transition:background .15s; position:relative; }
+.day-cell:hover { background:#f0f4ff; }
+.day-cell.other { opacity:.35; }
+.day-cell.today { background:#eff6ff; }
+.day-cell.today .day-num { background:#3b82f6; color:#fff; }
+.day-cell.selected { box-shadow:inset 0 0 0 2px #3b82f6; }
+.day-num { display:inline-block; width:22px; height:22px; line-height:22px; text-align:center; border-radius:50%; font-size:12px; font-weight:500; }
+.bars { display:flex; gap:3px; margin-top:4px; flex-wrap:wrap; }
+.bar { width:100%; height:4px; border-radius:2px; display:block; }
+
+/* ---- 详情面板 ---- */
+#detail-panel { display:none; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin-top:16px; padding:20px; }
+#detail-panel.active { display:block; }
+#detail-date { font-size:14px; font-weight:700; margin-bottom:4px; color:#6b7280; }
+#detail-list { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.task-item { border-left:3px solid #e5e7eb; padding:8px 12px; border-radius:0 6px 6px 0; font-size:13px; }
+.task-item .t-title { font-weight:600; }
+.task-item .t-meta { font-size:11px; color:#9ca3af; margin-top:2px; }
+.task-item .t-body { font-size:12px; color:#6b7280; margin-top:4px; line-height:1.5; }
+.s-todo { background:#fffbeb; border-left-color:#f59e0b; }
+.s-doing { background:#eff6ff; border-left-color:#3b82f6; }
+.s-done { background:#f9fafb; border-left-color:#6b7280; opacity:.7; }
+
+footer { text-align:center; padding:16px; font-size:11px; color:#d1d5db; }
 </style>
 </head>
 <body>
 <header>
   <h1>📋 个人任务看板</h1>
   <div class="stats">
-    <span>总计 3</span><span>待办 2</span><span>已完成 1</span>
+    <span>总计 10</span><span>待办 9</span><span>已完成 1</span>
   </div>
 </header>
-<main><section class="domain"><h2 class="domain-title" style="border-left:4px solid #3b82f6">工作<span class="count">1</span></h2><div class="card done">
-  <div class="card-head">
-    <span class="badge" style="background:#6b7280">已完成</span>
-    <span class="importance">🔴 高</span>
+<div class="legend">
+  <span class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>工作</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#8b5cf6"></span>学习求职</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>生活</span>
+</div>
+<main>
+  <div class="cal-header">
+    <button class="nav-btn" onclick="prevMonth()">◀</button>
+    <h2 id="month-label">2026年12月</h2>
+    <div>
+      <button id="today-btn" onclick="goToday()">今天</button>
+      <button class="nav-btn" onclick="nextMonth()">▶</button>
+    </div>
   </div>
-  <h3 class="card-title">DSH 一键同步自动化</h3>
-  <div class="meta">⏰ 2026-12-27 &nbsp;|&nbsp; 📅 2026-12-27</div>
-  <div class="field"><span class="label">背景</span>公司→家机 dsh-state 手动同步步骤多、容易出错，12-12 和 12-27 两次因运行中回写会话导致 seq 断层丢失数据。</div>
-  <div class="field"><span class="label">影响</span>每次同步省 5 分钟，杜绝运行中覆盖会话的致命 bug。</div>
-</div></section><section class="domain"><h2 class="domain-title" style="border-left:4px solid #8b5cf6">学习求职<span class="count">1</span></h2><div class="card todo">
-  <div class="card-head">
-    <span class="badge" style="background:#f59e0b">待办</span>
-    <span class="importance">🟡 中</span>
+  <table>
+    <thead><tr><th class="">一</th><th class="">二</th><th class="">三</th><th class="">四</th><th class="">五</th><th class="weekend">六</th><th class="weekend">日</th></tr></thead>
+    <tbody id="cal-body"><tr><td class="day-cell other " data-date="2026-11-30" data-tasks='{}'><span class="day-num">30</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-01" data-tasks='{}'><span class="day-num">1</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-02" data-tasks='{}'><span class="day-num">2</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-03" data-tasks='{}'><span class="day-num">3</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-04" data-tasks='{}'><span class="day-num">4</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-05" data-tasks='{}'><span class="day-num">5</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-06" data-tasks='{}'><span class="day-num">6</span><div class="bars"></div></td></tr><tr><td class="day-cell  " data-date="2026-12-07" data-tasks='{}'><span class="day-num">7</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-08" data-tasks='{}'><span class="day-num">8</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-09" data-tasks='{}'><span class="day-num">9</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-10" data-tasks='{}'><span class="day-num">10</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-11" data-tasks='{}'><span class="day-num">11</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-12" data-tasks='{}'><span class="day-num">12</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-13" data-tasks='{}'><span class="day-num">13</span><div class="bars"></div></td></tr><tr><td class="day-cell  " data-date="2026-12-14" data-tasks='{}'><span class="day-num">14</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-15" data-tasks='{}'><span class="day-num">15</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-16" data-tasks='{}'><span class="day-num">16</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-17" data-tasks='{}'><span class="day-num">17</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-18" data-tasks='{}'><span class="day-num">18</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-19" data-tasks='{}'><span class="day-num">19</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-20" data-tasks='{}'><span class="day-num">20</span><div class="bars"></div></td></tr><tr><td class="day-cell  " data-date="2026-12-21" data-tasks='{}'><span class="day-num">21</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-22" data-tasks='{}'><span class="day-num">22</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-23" data-tasks='{}'><span class="day-num">23</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-24" data-tasks='{}'><span class="day-num">24</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-25" data-tasks='{}'><span class="day-num">25</span><div class="bars"></div></td><td class="day-cell  " data-date="2026-12-26" data-tasks='{}'><span class="day-num">26</span><div class="bars"></div></td><td class="day-cell  has-tasks" data-date="2026-12-27" data-tasks='{"工作": [{"title": "DSH 一键同步自动化", "status": "done", "importance": "高", "background": "公司→家机 dsh-state 手动同步步骤多、易出错，12-12 和 12-27 两次因运行中回写会话导致 seq 断层。", "impact": "每次同步省 5 分钟，杜绝运行中覆盖会话的致命 bug。"}, {"title": "个人任务看板搭建", "status": "doing", "importance": "高", "background": "需要一个公网可访问的任务看板，数据来自聊天记录，按三域展示。", "impact": "所有承诺可追踪、不遗漏，公网随时查看。"}]}'><span class="day-num">27</span><div class="bars"><span class="bar" style="background:#3b82f6" title="工作: 2项"></span></div></td></tr><tr><td class="day-cell  has-tasks" data-date="2026-12-28" data-tasks='{"学习求职": [{"title": "Agent 课程转写仓库上传", "status": "todo", "importance": "中", "background": "手上有一套 Agent 开发课程音频，需本地转写后上传 GitHub 供整理学习笔记。", "impact": "形成可检索、可引用的知识库，面试和写作时直接调用。"}], "生活": [{"title": "无咖啡因热饮选购", "status": "todo", "importance": "低", "background": "冬天想喝热饮但不想摄入咖啡因，需找麦茶/路易波士茶/热巧克力等并对比口感价格。", "impact": "日常舒适度提升。"}]}'><span class="day-num">28</span><div class="bars"><span class="bar" style="background:#8b5cf6" title="学习求职: 1项"></span><span class="bar" style="background:#10b981" title="生活: 1项"></span></div></td><td class="day-cell  " data-date="2026-12-29" data-tasks='{}'><span class="day-num">29</span><div class="bars"></div></td><td class="day-cell  has-tasks" data-date="2026-12-30" data-tasks='{"学习求职": [{"title": "简历项目经历更新", "status": "todo", "importance": "高", "background": "近期做了 DSH 插件开发、Agent 工作台搭建等多个项目，需整理进简历。", "impact": "直接影响面试第一印象和简历筛选通过率。"}]}'><span class="day-num">30</span><div class="bars"><span class="bar" style="background:#8b5cf6" title="学习求职: 1项"></span></div></td><td class="day-cell  has-tasks" data-date="2026-12-31" data-tasks='{"生活": [{"title": "年底房间大扫除", "status": "todo", "importance": "中", "background": "跨年前把房间彻底整理一遍，扔掉不用的东西，重新布局。", "impact": "居住环境清爽，新一年状态更好。"}]}'><span class="day-num">31</span><div class="bars"><span class="bar" style="background:#10b981" title="生活: 1项"></span></div></td><td class="day-cell other has-tasks" data-date="2027-01-01" data-tasks='{"生活": [{"title": "元旦爬山", "status": "todo", "importance": "中", "background": "新年第一天爬山迎接日出，已经和朋友约好。", "impact": "新年仪式感，身心充电。"}]}'><span class="day-num">1</span><div class="bars"><span class="bar" style="background:#10b981" title="生活: 1项"></span></div></td><td class="day-cell other has-tasks" data-date="2027-01-02" data-tasks='{"工作": [{"title": "dsh-state 同步脚本加固（防会话回写）", "status": "todo", "importance": "高", "background": "12-27 发现 auto_sync 在 DSH 运行时回写 sessions 导致 seq 断层，已加 dsh_running() 检测但需更多边缘测试。", "impact": "杜绝数据丢失，保证同步可靠性。"}]}'><span class="day-num">2</span><div class="bars"><span class="bar" style="background:#3b82f6" title="工作: 1项"></span></div></td><td class="day-cell other " data-date="2027-01-03" data-tasks='{}'><span class="day-num">3</span><div class="bars"></div></td></tr></tbody>
+  </table>
+
+  <div id="detail-panel">
+    <div id="detail-date"></div>
+    <div id="detail-list"></div>
   </div>
-  <h3 class="card-title">Agent 课程转写仓库上传</h3>
-  <div class="meta">⏰ 2026-12-28 &nbsp;|&nbsp; 📅 2026-12-27</div>
-  <div class="field"><span class="label">背景</span>手上有一套 Agent 开发课程音频，需要本地转写成文字后上传到 GitHub 仓库供后续整理成学习笔记。</div>
-  <div class="field"><span class="label">影响</span>形成可检索、可引用的知识库，面试和写作时直接调用。</div>
-</div></section><section class="domain"><h2 class="domain-title" style="border-left:4px solid #10b981">生活<span class="count">1</span></h2><div class="card todo">
-  <div class="card-head">
-    <span class="badge" style="background:#f59e0b">待办</span>
-    <span class="importance">🟢 低</span>
-  </div>
-  <h3 class="card-title">无咖啡因热饮选购</h3>
-  <div class="meta">⏰ — &nbsp;|&nbsp; 📅 2026-12-27</div>
-  <div class="field"><span class="label">背景</span>冬天想喝热饮但不想摄入咖啡因，需要找几款好喝的无咖啡因热饮（如麦茶、路易波士茶、热巧克力等）并对比口感与价格。</div>
-  <div class="field"><span class="label">影响</span>日常舒适度提升，冬天有热饮喝。</div>
-</div></section></main>
-<footer>更新于 2026-12-27 18:06 · 数据来自与 AI 的聊天记录</footer>
+</main>
+<footer>更新于 2026-12-27 18:17 · 数据来自与 AI 的聊天记录</footer>
+
+<script>
+const ALL_TASKS = {"2026-12-27": {"工作": [{"id": "1", "domain": "工作", "title": "DSH 一键同步自动化", "date": "2026-12-27", "status": "done", "importance": "高", "background": "公司→家机 dsh-state 手动同步步骤多、易出错，12-12 和 12-27 两次因运行中回写会话导致 seq 断层。", "impact": "每次同步省 5 分钟，杜绝运行中覆盖会话的致命 bug。"}, {"id": "4", "domain": "工作", "title": "个人任务看板搭建", "date": "2026-12-27", "status": "doing", "importance": "高", "background": "需要一个公网可访问的任务看板，数据来自聊天记录，按三域展示。", "impact": "所有承诺可追踪、不遗漏，公网随时查看。"}]}, "2026-12-28": {"学习求职": [{"id": "2", "domain": "学习求职", "title": "Agent 课程转写仓库上传", "date": "2026-12-28", "status": "todo", "importance": "中", "background": "手上有一套 Agent 开发课程音频，需本地转写后上传 GitHub 供整理学习笔记。", "impact": "形成可检索、可引用的知识库，面试和写作时直接调用。"}], "生活": [{"id": "3", "domain": "生活", "title": "无咖啡因热饮选购", "date": "2026-12-28", "status": "todo", "importance": "低", "background": "冬天想喝热饮但不想摄入咖啡因，需找麦茶/路易波士茶/热巧克力等并对比口感价格。", "impact": "日常舒适度提升。"}]}, "2026-12-30": {"学习求职": [{"id": "5", "domain": "学习求职", "title": "简历项目经历更新", "date": "2026-12-30", "status": "todo", "importance": "高", "background": "近期做了 DSH 插件开发、Agent 工作台搭建等多个项目，需整理进简历。", "impact": "直接影响面试第一印象和简历筛选通过率。"}]}, "2026-12-31": {"生活": [{"id": "6", "domain": "生活", "title": "年底房间大扫除", "date": "2026-12-31", "status": "todo", "importance": "中", "background": "跨年前把房间彻底整理一遍，扔掉不用的东西，重新布局。", "impact": "居住环境清爽，新一年状态更好。"}]}, "2027-01-02": {"工作": [{"id": "7", "domain": "工作", "title": "dsh-state 同步脚本加固（防会话回写）", "date": "2027-01-02", "status": "todo", "importance": "高", "background": "12-27 发现 auto_sync 在 DSH 运行时回写 sessions 导致 seq 断层，已加 dsh_running() 检测但需更多边缘测试。", "impact": "杜绝数据丢失，保证同步可靠性。"}]}, "2027-01-04": {"学习求职": [{"id": "8", "domain": "学习求职", "title": "LeetCode 周赛恢复刷题", "date": "2027-01-04", "status": "todo", "importance": "中", "background": "面试季快到，算法手感需要恢复，从周赛开始循序渐进。", "impact": "面试中算法轮不拖后腿。"}]}, "2027-01-01": {"生活": [{"id": "9", "domain": "生活", "title": "元旦爬山", "date": "2027-01-01", "status": "todo", "importance": "中", "background": "新年第一天爬山迎接日出，已经和朋友约好。", "impact": "新年仪式感，身心充电。"}]}, "2027-01-05": {"工作": [{"id": "10", "domain": "工作", "title": "任务看板自动记账流程", "date": "2027-01-05", "status": "todo", "importance": "中", "background": "当前看板是手动 JSON，需实现聊天→AI识别→确认→自动写入 JSON→重新构建推送的自动化链路。", "impact": "看板长期可持续，不依赖手动维护。"}]}};
+const DOMAIN_COLOR = {"工作": "#3b82f6", "学习求职": "#8b5cf6", "生活": "#10b981"};
+const DOMAIN_EMOJI = {"工作": "💼", "学习求职": "📚", "生活": "🏠"};
+
+let currentYear = 2026;
+let currentMonth = 12;
+let selectedDate = null;
+
+function renderMonth() {
+  const cal = buildCalendar(currentYear, currentMonth);
+  document.getElementById('month-label').textContent = currentYear + '年' + currentMonth + '月';
+  let html = '';
+  for (const week of cal) {
+    html += '<tr>';
+    for (const day of week) {
+      const iso = day.iso;
+      const dayTasks = ALL_TASKS[iso] || {};
+      const count = Object.values(dayTasks).reduce((s,a)=>s+a.length,0);
+      const inMonth = day.month === currentMonth ? '' : 'other';
+      const has = count ? 'has-tasks' : '';
+      const todayClass = iso === getToday() ? 'today' : '';
+      const selClass = iso === selectedDate ? 'selected' : '';
+      let bars = '';
+      for (const dm of ['工作','学习求职','生活']) {
+        if (dayTasks[dm]) bars += '<span class="bar" style="background:' + DOMAIN_COLOR[dm] + '" title="' + dm + ': ' + dayTasks[dm].length + '项"></span>';
+      }
+      html += '<td class="day-cell ' + inMonth + ' ' + has + ' ' + todayClass + ' ' + selClass + '" data-date="' + iso + '" onclick="selectDay('' + iso + '')"><span class="day-num">' + day.day + '</span><div class="bars">' + bars + '</div></td>';
+    }
+    html += '</tr>';
+  }
+  document.getElementById('cal-body').innerHTML = html;
+}
+
+function buildCalendar(y, m) {
+  const firstDay = new Date(y, m-1, 1);
+  const startDow = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const daysInPrev = new Date(y, m-1, 0).getDate();
+  const weeks = [];
+  let day = 1;
+  let nextDay = 1;
+  for (let w = 0; w < 6; w++) {
+    const week = [];
+    for (let d = 0; d < 7; d++) {
+      if (w === 0 && d < startDow) {
+        const dd = daysInPrev - startDow + d + 1;
+        const pm = m === 1 ? 12 : m - 1;
+        const py = m === 1 ? y - 1 : y;
+        week.push({iso: py+'-'+String(pm).padStart(2,'0')+'-'+String(dd).padStart(2,'0'), day:dd, month:pm});
+      } else if (day > daysInMonth) {
+        const nm = m === 12 ? 1 : m + 1;
+        const ny = m === 12 ? y + 1 : y;
+        week.push({iso: ny+'-'+String(nm).padStart(2,'0')+'-'+String(nextDay).padStart(2,'0'), day:nextDay, month:nm});
+        nextDay++;
+      } else {
+        week.push({iso: y+'-'+String(m).padStart(2,'0')+'-'+String(day).padStart(2,'0'), day, month:m});
+        day++;
+      }
+    }
+    weeks.push(week);
+  }
+  return weeks;
+}
+
+function getToday() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function selectDay(iso) {
+  selectedDate = iso;
+  renderMonth();
+  const tasks = ALL_TASKS[iso] || {};
+  const panel = document.getElementById('detail-panel');
+  const list = document.getElementById('detail-list');
+  const dateEl = document.getElementById('detail-date');
+  const [y,m,d] = iso.split('-');
+  dateEl.textContent = '📅 ' + y + '年' + parseInt(m) + '月' + parseInt(d) + '日';
+  let html = '';
+  let any = false;
+  for (const dm of ['工作','学习求职','生活']) {
+    const ts = tasks[dm] || [];
+    for (const t of ts) {
+      any = true;
+      const sc = t.status === 'done' ? 's-done' : t.status === 'doing' ? 's-doing' : 's-todo';
+      const st = t.status === 'done' ? '✓' : t.status === 'doing' ? '进行中' : '待办';
+      html += '<div class="task-item ' + sc + '"><div class="t-title">' + DOMAIN_EMOJI[dm] + ' ' + t.title + '</div>';
+      html += '<div class="t-meta">' + st + ' · ' + t.importance + '优先级</div>';
+      html += '<div class="t-body">📍 ' + (t.background || '') + '</div>';
+      html += '<div class="t-body">💡 ' + (t.impact || '') + '</div></div>';
+    }
+  }
+  if (!any) html = '<div style="color:#9ca3af;font-size:13px;">这天没有任务</div>';
+  list.innerHTML = html;
+  panel.classList.add('active');
+}
+
+function prevMonth() { if (currentMonth===1) { currentMonth=12; currentYear--; } else { currentMonth--; } renderMonth(); document.getElementById('detail-panel').classList.remove('active'); }
+function nextMonth() { if (currentMonth===12) { currentMonth=1; currentYear++; } else { currentMonth++; } renderMonth(); document.getElementById('detail-panel').classList.remove('active'); }
+function goToday() { const t = getToday().split('-'); currentYear=parseInt(t[0]); currentMonth=parseInt(t[1]); selectedDate=getToday(); renderMonth(); selectDay(getToday()); }
+
+renderMonth();
+</script>
 </body>
 </html>
