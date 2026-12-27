@@ -7,16 +7,20 @@
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#f8f9fb; color:#1f2937; }
-header { background:#fff; border-bottom:1px solid #e5e7eb; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+header { background:#fff; border-bottom:1px solid #e5e7eb; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; position:sticky; top:0; z-index:50; }
 header h1 { font-size:18px; font-weight:700; }
+.hdr-right { display:flex; gap:10px; align-items:center; }
 .stats { display:flex; gap:10px; font-size:12px; color:#6b7280; }
 .stats span { background:#f3f4f6; padding:3px 10px; border-radius:999px; }
+.btn-reset { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:4px 14px; cursor:pointer; font-size:12px; color:#9ca3af; }
+.btn-reset:hover { background:#fef2f2; color:#ef4444; border-color:#fca5a5; }
 .legend { display:flex; gap:16px; margin:12px 24px 0; flex-wrap:wrap; }
 .legend-item { display:flex; align-items:center; gap:5px; font-size:12px; color:#6b7280; }
 .legend-dot { width:10px; height:10px; border-radius:50%; }
 
+main { max-width:960px; margin:0 auto; padding:0 16px 40px; }
+
 /* ---- 月历 ---- */
-main { max-width:920px; margin:0 auto; padding:0 16px 40px; }
 .cal-header { display:flex; align-items:center; justify-content:space-between; margin:18px 0 10px; }
 .cal-header h2 { font-size:16px; font-weight:700; }
 .nav-btn { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:6px 14px; cursor:pointer; font-size:14px; color:#374151; }
@@ -52,46 +56,88 @@ thead th.weekend { color:#ef4444; }
 
 /* ---- 域仪表盘 ---- */
 .section-title { font-size:15px; font-weight:700; margin:32px 0 14px; padding-bottom:6px; border-bottom:2px solid #e5e7eb; }
-.domain-card { background:#fff; border-radius:12px; padding:20px 22px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
-.dm-name { font-size:16px; font-weight:700; margin-bottom:4px; }
+.domain-section { background:#fff; border-radius:12px; padding:20px 22px; margin-bottom:20px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+.dm-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+.dm-name { font-size:17px; font-weight:700; }
 .dm-theme { font-size:13px; color:#6b7280; margin-bottom:2px; }
 .dm-goal { font-size:13px; color:#374151; margin-bottom:12px; background:#f9fafb; padding:8px 10px; border-radius:6px; line-height:1.5; }
-.dm-kpis { margin-bottom:14px; }
-.dm-kpis h4 { font-size:11px; color:#9ca3af; font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
-.dm-kpis ul { list-style:none; display:flex; flex-wrap:wrap; gap:8px; }
-.dm-kpis li { font-size:12px; color:#374151; background:#f3f4f6; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+.dm-kpis { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+.kpi-pill { font-size:11px; color:#374151; background:#f3f4f6; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+.dm-progress { margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+.prog-bar-sm { flex:1; height:6px; background:#f3f4f6; border-radius:3px; overflow:hidden; }
+.prog-fill-sm { height:100%; border-radius:3px; transition:width .3s; }
+.prog-text { font-size:11px; color:#9ca3af; white-space:nowrap; min-width:36px; text-align:right; }
 
-.dm-progress { margin-bottom:14px; }
-.prog-head { display:flex; justify-content:space-between; font-size:12px; color:#6b7280; margin-bottom:4px; }
-.prog-bar { height:6px; background:#f3f4f6; border-radius:3px; overflow:hidden; }
-.prog-fill { height:100%; border-radius:3px; transition:width .4s; }
+.btn-add { background:#fff; border:1px dashed #d1d5db; border-radius:8px; padding:5px 14px; cursor:pointer; font-size:12px; color:#6b7280; transition:all .15s; }
+.btn-add:hover { border-color:#3b82f6; color:#3b82f6; background:#f0f4ff; }
 
-.dm-tasks { display:flex; flex-direction:column; gap:6px; }
-.t-row { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:8px 10px; border-radius:6px; font-size:13px; flex-wrap:wrap; }
-.t-row.s-todo { background:#fffbeb; }
-.t-row.s-doing { background:#eff6ff; }
-.t-row.s-done { background:#f9fafb; opacity:.65; }
-.t-left { display:flex; align-items:center; gap:6px; }
-.t-status { font-size:10px; padding:1px 6px; border-radius:999px; font-weight:600; background:#e5e7eb; color:#6b7280; white-space:nowrap; }
-.t-row.s-doing .t-status { background:#3b82f6; color:#fff; }
-.t-row.s-todo .t-status { background:#f59e0b; color:#fff; }
-.t-title { font-weight:500; }
-.t-right { display:flex; align-items:center; gap:6px; font-size:11px; color:#9ca3af; }
-.t-impact { max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* ---- 卡片网格 ---- */
+.card-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; }
+.task-card { background:#fff; border:1px solid #f3f4f6; border-radius:10px; padding:14px 16px; transition:box-shadow .15s, transform .12s; position:relative; overflow:hidden; }
+.task-card:hover { box-shadow:0 4px 12px rgba(0,0,0,.08); transform:translateY(-1px); }
+.task-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:10px 0 0 10px; }
+.task-card.dm-工作::before { background:#3b82f6; }
+.task-card.dm-学习求职::before { background:#8b5cf6; }
+.task-card.dm-生活::before { background:#10b981; }
+.card-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.card-status { font-size:10px; padding:2px 8px; border-radius:999px; font-weight:600; cursor:pointer; white-space:nowrap; border:none; transition:background .15s; }
+.card-status.s-todo { background:#fef3c7; color:#d97706; }
+.card-status.s-doing { background:#dbeafe; color:#2563eb; }
+.card-status.s-done { background:#d1fae5; color:#059669; }
+.card-title { font-size:14px; font-weight:600; flex:1; }
+.card-imp { font-size:11px; white-space:nowrap; }
+.card-body { font-size:12px; color:#6b7280; line-height:1.6; margin-bottom:10px; }
+.card-body p { margin-bottom:3px; }
+.card-body .cb-label { color:#9ca3af; }
+.card-footer { display:flex; justify-content:space-between; align-items:center; }
+.card-date { font-size:11px; color:#d1d5db; }
+.card-actions { display:flex; gap:4px; }
+.card-actions button { background:none; border:none; cursor:pointer; font-size:14px; padding:4px 6px; border-radius:6px; color:#9ca3af; transition:all .12s; }
+.card-actions button:hover { background:#f3f4f6; }
+.card-actions .btn-edit:hover { color:#3b82f6; }
+.card-actions .btn-del:hover { color:#ef4444; }
+
+/* card 删除确认态 */
+.task-card.deleting { background:#fef2f2; }
+.task-card.deleting .card-actions { gap:8px; }
+.card-del-confirm { font-size:11px; color:#ef4444; }
+.btn-confirm-yes { background:#ef4444; color:#fff; border:none; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:11px; }
+.btn-confirm-no { background:#e5e7eb; border:none; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:11px; color:#374151; }
+
+/* ---- 编辑/添加 弹层 ---- */
+#edit-mask { display:none; position:fixed; inset:0; background:rgba(0,0,0,.3); z-index:100; align-items:center; justify-content:center; }
+#edit-mask.active { display:flex; }
+#edit-panel { background:#fff; border-radius:16px; width:90%; max-width:480px; max-height:85vh; overflow-y:auto; padding:28px; box-shadow:0 12px 40px rgba(0,0,0,.2); }
+#edit-panel h3 { font-size:16px; font-weight:700; margin-bottom:18px; }
+.form-group { margin-bottom:14px; }
+.form-group label { display:block; font-size:12px; font-weight:600; color:#6b7280; margin-bottom:4px; }
+.form-group input, .form-group textarea, .form-group select { width:100%; padding:8px 10px; border:1px solid #e5e7eb; border-radius:8px; font-size:13px; font-family:inherit; outline:none; transition:border .15s; }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color:#3b82f6; }
+.form-group textarea { resize:vertical; min-height:52px; }
+.form-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:18px; }
+.btn-primary { background:#3b82f6; color:#fff; border:none; border-radius:8px; padding:8px 20px; cursor:pointer; font-size:13px; font-weight:600; }
+.btn-primary:hover { background:#2563eb; }
+.btn-cancel { background:#f3f4f6; color:#6b7280; border:none; border-radius:8px; padding:8px 20px; cursor:pointer; font-size:13px; }
 
 footer { text-align:center; padding:16px; font-size:11px; color:#d1d5db; }
+footer a { color:#9ca3af; }
+
+.empty-hint { grid-column:1/-1; text-align:center; padding:20px; color:#d1d5db; font-size:13px; }
 
 @media (max-width:640px) {
-  .t-row { flex-direction:column; gap:4px; }
-  .t-impact { max-width:100%; white-space:normal; }
+  .card-grid { grid-template-columns:1fr; }
+  .stats { display:none; }
 }
 </style>
 </head>
 <body>
 <header>
   <h1>📋 个人任务看板</h1>
-  <div class="stats">
-    <span>总计 10</span><span>待办 9</span><span>已完成 1</span>
+  <div class="hdr-right">
+    <div class="stats" id="header-stats">
+      <span>总计 10</span><span>待办 9</span><span>已完成 1</span>
+    </div>
+    <button class="btn-reset" onclick="resetData()" title="清除本地修改，恢复为初始数据">↺ 重置</button>
   </div>
 </header>
 <div class="legend">
@@ -116,79 +162,291 @@ footer { text-align:center; padding:16px; font-size:11px; color:#d1d5db; }
   <!-- 日期详情弹层 -->
   <div id="detail-mask" onclick="closeDetail(event)"><div id="detail-panel" onclick="event.stopPropagation()"><div id="detail-date"></div><div id="detail-list"></div></div></div>
 
-  <!-- 三域仪表盘 -->
-  <h3 class="section-title">📊 领域仪表盘</h3>
-  <section class="domain-card" style="border-top:4px solid #3b82f6">
-  <h2 class="dm-name">💼 工作</h2>
+  <!-- 三域卡片 -->
+  <h3 class="section-title">📊 领域看板</h3>
+  <section class="domain-section" id="dm-工作">
+  <div class="dm-head">
+    <h2 class="dm-name">💼 工作</h2>
+    <button class="btn-add" onclick="openAddModal('工作')">＋ 添加</button>
+  </div>
   <p class="dm-theme">DSH 工作台稳定运行 · 同步零事故 · 开发工具链完善</p>
   <p class="dm-goal">🎯 所有个人工具和脚本可靠自动化，杜绝数据丢失和手动返工</p>
-  <div class="dm-kpis"><h4>关键指标</h4><ul><li>同步成功率 100%</li><li>手动操作时间减少 80%</li><li>零数据丢失事故</li><li>一键操作覆盖率 ≥ 90%</li></ul></div>
-  <div class="dm-progress">
-    <div class="prog-head"><span>任务进度</span><span>1/4</span></div>
-    <div class="prog-bar"><div class="prog-fill" style="width:25%;background:#3b82f6"></div></div>
+  <div class="dm-kpis"><span class="kpi-pill">同步成功率 100%</span><span class="kpi-pill">手动操作时间减少 80%</span><span class="kpi-pill">零数据丢失事故</span><span class="kpi-pill">一键操作覆盖率 ≥ 90%</span></div>
+  <div class="dm-progress" id="prog-工作"></div>
+  <div class="card-grid" id="cards-工作"></div>
+</section><section class="domain-section" id="dm-学习求职">
+  <div class="dm-head">
+    <h2 class="dm-name">📚 学习求职</h2>
+    <button class="btn-add" onclick="openAddModal('学习求职')">＋ 添加</button>
   </div>
-  <div class="dm-tasks"><div class="t-row s-done">
-  <div class="t-left"><span class="t-status">✓</span><span class="t-title">DSH 一键同步自动化</span></div>
-  <div class="t-right"><span class="t-imp">🔴高</span><span class="t-impact">→ 每次同步省 5 分钟，杜绝运行中覆盖会话的致命 bug。</span></div>
-</div><div class="t-row s-doing">
-  <div class="t-left"><span class="t-status">进行中</span><span class="t-title">个人任务看板搭建</span></div>
-  <div class="t-right"><span class="t-imp">🔴高</span><span class="t-impact">→ 所有承诺可追踪、不遗漏，公网随时查看。</span></div>
-</div><div class="t-row s-todo">
-  <div class="t-left"><span class="t-status">待办</span><span class="t-title">dsh-state 同步脚本加固</span></div>
-  <div class="t-right"><span class="t-imp">🔴高</span><span class="t-impact">→ 杜绝数据丢失，保证同步可靠性。</span></div>
-</div><div class="t-row s-todo">
-  <div class="t-left"><span class="t-status">待办</span><span class="t-title">任务看板自动记账流程</span></div>
-  <div class="t-right"><span class="t-imp">🟡中</span><span class="t-impact">→ 看板长期可持续，不依赖手动维护。</span></div>
-</div></div>
-</section><section class="domain-card" style="border-top:4px solid #8b5cf6">
-  <h2 class="dm-name">📚 学习求职</h2>
   <p class="dm-theme">Agent 开发知识体系构建 · 算法手感恢复 · 简历竞争力提升</p>
   <p class="dm-goal">🎯 2027 Q1 前形成可展示的技术资产包（课程笔记 + 项目经历 + 算法题库）</p>
-  <div class="dm-kpis"><h4>关键指标</h4><ul><li>完成 2 套课程转写与笔记整理</li><li>LeetCode 周赛稳定参加</li><li>简历项目经历更新到最新</li><li>面试模拟 ≥ 3 次</li></ul></div>
-  <div class="dm-progress">
-    <div class="prog-head"><span>任务进度</span><span>0/3</span></div>
-    <div class="prog-bar"><div class="prog-fill" style="width:0%;background:#8b5cf6"></div></div>
+  <div class="dm-kpis"><span class="kpi-pill">完成 2 套课程转写与笔记整理</span><span class="kpi-pill">LeetCode 周赛稳定参加</span><span class="kpi-pill">简历项目经历更新到最新</span><span class="kpi-pill">面试模拟 ≥ 3 次</span></div>
+  <div class="dm-progress" id="prog-学习求职"></div>
+  <div class="card-grid" id="cards-学习求职"></div>
+</section><section class="domain-section" id="dm-生活">
+  <div class="dm-head">
+    <h2 class="dm-name">🏠 生活</h2>
+    <button class="btn-add" onclick="openAddModal('生活')">＋ 添加</button>
   </div>
-  <div class="dm-tasks"><div class="t-row s-todo">
-  <div class="t-left"><span class="t-status">待办</span><span class="t-title">Agent 课程转写仓库上传</span></div>
-  <div class="t-right"><span class="t-imp">🟡中</span><span class="t-impact">→ 形成可检索、可引用的知识库，面试和写作时直接调用。</span></div>
-</div><div class="t-row s-todo">
-  <div class="t-left"><span class="t-status">待办</span><span class="t-title">简历项目经历更新</span></div>
-  <div class="t-right"><span class="t-imp">🔴高</span><span class="t-impact">→ 直接影响面试第一印象和简历筛选通过率。</span></div>
-</div><div class="t-row s-todo">
-  <div class="t-left"><span class="t-status">待办</span><span class="t-title">LeetCode 周赛恢复刷题</span></div>
-  <div class="t-right"><span class="t-imp">🟡中</span><span class="t-impact">→ 面试中算法轮不拖后腿。</span></div>
-</div></div>
-</section><section class="domain-card" style="border-top:4px solid #10b981">
-  <h2 class="dm-name">🏠 生活</h2>
   <p class="dm-theme">日常舒适度提升 · 身心健康维护 · 年末年初仪式感</p>
   <p class="dm-goal">🎯 冬天过得不将就——热饮、居住环境、户外活动都要到位</p>
-  <div class="dm-kpis"><h4>关键指标</h4><ul><li>每周至少 1 次户外活动</li><li>房间保持整洁可随时待客</li><li>热饮方案落地并持续供应</li></ul></div>
-  <div class="dm-progress">
-    <div class="prog-head"><span>任务进度</span><span>0/3</span></div>
-    <div class="prog-bar"><div class="prog-fill" style="width:0%;background:#10b981"></div></div>
-  </div>
-  <div class="dm-tasks"><div class="t-row s-todo">
-  <div class="t-left"><span class="t-status">待办</span><span class="t-title">无咖啡因热饮选购</span></div>
-  <div class="t-right"><span class="t-imp">🟢低</span><span class="t-impact">→ 日常舒适度提升，冬天有热饮喝。</span></div>
-</div><div class="t-row s-todo">
-  <div class="t-left"><span class="t-status">待办</span><span class="t-title">年底房间大扫除</span></div>
-  <div class="t-right"><span class="t-imp">🟡中</span><span class="t-impact">→ 居住环境清爽，新一年状态更好。</span></div>
-</div><div class="t-row s-todo">
-  <div class="t-left"><span class="t-status">待办</span><span class="t-title">元旦爬山</span></div>
-  <div class="t-right"><span class="t-imp">🟡中</span><span class="t-impact">→ 新年仪式感，身心充电。</span></div>
-</div></div>
+  <div class="dm-kpis"><span class="kpi-pill">每周至少 1 次户外活动</span><span class="kpi-pill">房间保持整洁可随时待客</span><span class="kpi-pill">热饮方案落地并持续供应</span></div>
+  <div class="dm-progress" id="prog-生活"></div>
+  <div class="card-grid" id="cards-生活"></div>
 </section>
 </main>
-<footer>更新于 2026-12-27 19:37 · 数据来自与 AI 的聊天记录 · <a href="https://github.com/HEIGUAN12138/tech-blog-site">GitHub</a></footer>
+<footer>更新于 2026-12-27 19:50 · 数据来自与 AI 的聊天记录 · <a href="https://github.com/HEIGUAN12138/tech-blog-site">GitHub</a></footer>
+
+<!-- 编辑/添加弹层 -->
+<div id="edit-mask" onclick="closeEditModal(event)">
+  <div id="edit-panel" onclick="event.stopPropagation()">
+    <h3 id="edit-title">编辑任务</h3>
+    <input type="hidden" id="edit-id">
+    <input type="hidden" id="edit-mode">
+    <div class="form-group"><label>标题</label><input id="edit-task-title" placeholder="任务标题"></div>
+    <div class="form-group"><label>领域</label><select id="edit-domain">
+      <option value="工作">💼 工作</option><option value="学习求职">📚 学习求职</option><option value="生活">🏠 生活</option>
+    </select></div>
+    <div class="form-group"><label>日期</label><input type="date" id="edit-date"></div>
+    <div class="form-group"><label>状态</label><select id="edit-status">
+      <option value="todo">待办</option><option value="doing">进行中</option><option value="done">完成</option>
+    </select></div>
+    <div class="form-group"><label>优先级</label><select id="edit-importance">
+      <option value="高">🔴 高</option><option value="中">🟡 中</option><option value="低">🟢 低</option>
+    </select></div>
+    <div class="form-group"><label>背景</label><textarea id="edit-background" placeholder="为什么要做这个任务"></textarea></div>
+    <div class="form-group"><label>影响</label><textarea id="edit-impact" placeholder="完成后会产生什么影响"></textarea></div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeEditModal()">取消</button>
+      <button class="btn-primary" id="btn-save" onclick="saveTask()">保存</button>
+    </div>
+  </div>
+</div>
 
 <script>
-var BY_DATE = {"2026-12-27": {"工作": [{"title": "DSH 一键同步自动化", "status": "done", "importance": "高", "background": "公司→家机 dsh-state 手动同步步骤多、易出错，12-12 和 12-27 两次因运行中回写会话导致 seq 断层。", "impact": "每次同步省 5 分钟，杜绝运行中覆盖会话的致命 bug。"}, {"title": "个人任务看板搭建", "status": "doing", "importance": "高", "background": "需要一个公网可访问的任务看板，数据来自聊天记录，按三域展示。", "impact": "所有承诺可追踪、不遗漏，公网随时查看。"}]}, "2026-12-28": {"学习求职": [{"title": "Agent 课程转写仓库上传", "status": "todo", "importance": "中", "background": "手上有一套 Agent 开发课程音频，需本地转写后上传 GitHub 供整理学习笔记。", "impact": "形成可检索、可引用的知识库，面试和写作时直接调用。"}], "生活": [{"title": "无咖啡因热饮选购", "status": "todo", "importance": "低", "background": "冬天想喝热饮但不想摄入咖啡因，需找麦茶/路易波士茶/热巧克力等并对比口感价格。", "impact": "日常舒适度提升，冬天有热饮喝。"}]}, "2026-12-30": {"学习求职": [{"title": "简历项目经历更新", "status": "todo", "importance": "高", "background": "近期做了 DSH 插件开发、Agent 工作台搭建等多个项目，需整理进简历。", "impact": "直接影响面试第一印象和简历筛选通过率。"}]}, "2026-12-31": {"生活": [{"title": "年底房间大扫除", "status": "todo", "importance": "中", "background": "跨年前把房间彻底整理一遍，扔掉不用的东西，重新布局。", "impact": "居住环境清爽，新一年状态更好。"}]}, "2027-01-02": {"工作": [{"title": "dsh-state 同步脚本加固", "status": "todo", "importance": "高", "background": "12-27 发现 auto_sync 在 DSH 运行时回写 sessions 导致 seq 断层，已加 dsh_running() 检测但需更多边缘测试。", "impact": "杜绝数据丢失，保证同步可靠性。"}]}, "2027-01-04": {"学习求职": [{"title": "LeetCode 周赛恢复刷题", "status": "todo", "importance": "中", "background": "面试季快到，算法手感需要恢复，从周赛开始循序渐进。", "impact": "面试中算法轮不拖后腿。"}]}, "2027-01-01": {"生活": [{"title": "元旦爬山", "status": "todo", "importance": "中", "background": "新年第一天爬山迎接日出，已经和朋友约好。", "impact": "新年仪式感，身心充电。"}]}, "2027-01-05": {"工作": [{"title": "任务看板自动记账流程", "status": "todo", "importance": "中", "background": "当前看板是手动 JSON，需实现聊天→AI识别→确认→自动写入 JSON→重新构建推送的自动化链路。", "impact": "看板长期可持续，不依赖手动维护。"}]}};
+var INITIAL_TASKS = [{"id": "1", "domain": "工作", "title": "DSH 一键同步自动化", "date": "2026-12-27", "status": "done", "importance": "高", "background": "公司→家机 dsh-state 手动同步步骤多、易出错，12-12 和 12-27 两次因运行中回写会话导致 seq 断层。", "impact": "每次同步省 5 分钟，杜绝运行中覆盖会话的致命 bug。"}, {"id": "2", "domain": "学习求职", "title": "Agent 课程转写仓库上传", "date": "2026-12-28", "status": "todo", "importance": "中", "background": "手上有一套 Agent 开发课程音频，需本地转写后上传 GitHub 供整理学习笔记。", "impact": "形成可检索、可引用的知识库，面试和写作时直接调用。"}, {"id": "3", "domain": "生活", "title": "无咖啡因热饮选购", "date": "2026-12-28", "status": "todo", "importance": "低", "background": "冬天想喝热饮但不想摄入咖啡因，需找麦茶/路易波士茶/热巧克力等并对比口感价格。", "impact": "日常舒适度提升，冬天有热饮喝。"}, {"id": "4", "domain": "工作", "title": "个人任务看板搭建", "date": "2026-12-27", "status": "doing", "importance": "高", "background": "需要一个公网可访问的任务看板，数据来自聊天记录，按三域展示。", "impact": "所有承诺可追踪、不遗漏，公网随时查看。"}, {"id": "5", "domain": "学习求职", "title": "简历项目经历更新", "date": "2026-12-30", "status": "todo", "importance": "高", "background": "近期做了 DSH 插件开发、Agent 工作台搭建等多个项目，需整理进简历。", "impact": "直接影响面试第一印象和简历筛选通过率。"}, {"id": "6", "domain": "生活", "title": "年底房间大扫除", "date": "2026-12-31", "status": "todo", "importance": "中", "background": "跨年前把房间彻底整理一遍，扔掉不用的东西，重新布局。", "impact": "居住环境清爽，新一年状态更好。"}, {"id": "7", "domain": "工作", "title": "dsh-state 同步脚本加固", "date": "2027-01-02", "status": "todo", "importance": "高", "background": "12-27 发现 auto_sync 在 DSH 运行时回写 sessions 导致 seq 断层，已加 dsh_running() 检测但需更多边缘测试。", "impact": "杜绝数据丢失，保证同步可靠性。"}, {"id": "8", "domain": "学习求职", "title": "LeetCode 周赛恢复刷题", "date": "2027-01-04", "status": "todo", "importance": "中", "background": "面试季快到，算法手感需要恢复，从周赛开始循序渐进。", "impact": "面试中算法轮不拖后腿。"}, {"id": "9", "domain": "生活", "title": "元旦爬山", "date": "2027-01-01", "status": "todo", "importance": "中", "background": "新年第一天爬山迎接日出，已经和朋友约好。", "impact": "新年仪式感，身心充电。"}, {"id": "10", "domain": "工作", "title": "任务看板自动记账流程", "date": "2027-01-05", "status": "todo", "importance": "中", "background": "当前看板是手动 JSON，需实现聊天→AI识别→确认→自动写入 JSON→重新构建推送的自动化链路。", "impact": "看板长期可持续，不依赖手动维护。"}];
+var DOMAINS_CFG = {"工作": {"theme": "DSH 工作台稳定运行 · 同步零事故 · 开发工具链完善", "goal": "所有个人工具和脚本可靠自动化，杜绝数据丢失和手动返工", "kpis": ["同步成功率 100%", "手动操作时间减少 80%", "零数据丢失事故", "一键操作覆盖率 ≥ 90%"]}, "学习求职": {"theme": "Agent 开发知识体系构建 · 算法手感恢复 · 简历竞争力提升", "goal": "2027 Q1 前形成可展示的技术资产包（课程笔记 + 项目经历 + 算法题库）", "kpis": ["完成 2 套课程转写与笔记整理", "LeetCode 周赛稳定参加", "简历项目经历更新到最新", "面试模拟 ≥ 3 次"]}, "生活": {"theme": "日常舒适度提升 · 身心健康维护 · 年末年初仪式感", "goal": "冬天过得不将就——热饮、居住环境、户外活动都要到位", "kpis": ["每周至少 1 次户外活动", "房间保持整洁可随时待客", "热饮方案落地并持续供应"]}};
+var BY_DATE = {"2026-12-27": {"工作": [{"id": "1", "title": "DSH 一键同步自动化", "status": "done", "importance": "高", "background": "公司→家机 dsh-state 手动同步步骤多、易出错，12-12 和 12-27 两次因运行中回写会话导致 seq 断层。", "impact": "每次同步省 5 分钟，杜绝运行中覆盖会话的致命 bug。"}, {"id": "4", "title": "个人任务看板搭建", "status": "doing", "importance": "高", "background": "需要一个公网可访问的任务看板，数据来自聊天记录，按三域展示。", "impact": "所有承诺可追踪、不遗漏，公网随时查看。"}]}, "2026-12-28": {"学习求职": [{"id": "2", "title": "Agent 课程转写仓库上传", "status": "todo", "importance": "中", "background": "手上有一套 Agent 开发课程音频，需本地转写后上传 GitHub 供整理学习笔记。", "impact": "形成可检索、可引用的知识库，面试和写作时直接调用。"}], "生活": [{"id": "3", "title": "无咖啡因热饮选购", "status": "todo", "importance": "低", "background": "冬天想喝热饮但不想摄入咖啡因，需找麦茶/路易波士茶/热巧克力等并对比口感价格。", "impact": "日常舒适度提升，冬天有热饮喝。"}]}, "2026-12-30": {"学习求职": [{"id": "5", "title": "简历项目经历更新", "status": "todo", "importance": "高", "background": "近期做了 DSH 插件开发、Agent 工作台搭建等多个项目，需整理进简历。", "impact": "直接影响面试第一印象和简历筛选通过率。"}]}, "2026-12-31": {"生活": [{"id": "6", "title": "年底房间大扫除", "status": "todo", "importance": "中", "background": "跨年前把房间彻底整理一遍，扔掉不用的东西，重新布局。", "impact": "居住环境清爽，新一年状态更好。"}]}, "2027-01-01": {"生活": [{"id": "9", "title": "元旦爬山", "status": "todo", "importance": "中", "background": "新年第一天爬山迎接日出，已经和朋友约好。", "impact": "新年仪式感，身心充电。"}]}, "2027-01-02": {"工作": [{"id": "7", "title": "dsh-state 同步脚本加固", "status": "todo", "importance": "高", "background": "12-27 发现 auto_sync 在 DSH 运行时回写 sessions 导致 seq 断层，已加 dsh_running() 检测但需更多边缘测试。", "impact": "杜绝数据丢失，保证同步可靠性。"}]}, "2027-01-04": {"学习求职": [{"id": "8", "title": "LeetCode 周赛恢复刷题", "status": "todo", "importance": "中", "background": "面试季快到，算法手感需要恢复，从周赛开始循序渐进。", "impact": "面试中算法轮不拖后腿。"}]}, "2027-01-05": {"工作": [{"id": "10", "title": "任务看板自动记账流程", "status": "todo", "importance": "中", "background": "当前看板是手动 JSON，需实现聊天→AI识别→确认→自动写入 JSON→重新构建推送的自动化链路。", "impact": "看板长期可持续，不依赖手动维护。"}]}};
 var DOMAIN_COLOR = {"工作": "#3b82f6", "学习求职": "#8b5cf6", "生活": "#10b981"};
 var DOMAIN_EMOJI = {"工作": "💼", "学习求职": "📚", "生活": "🏠"};
+var STATUS_LABEL = {"todo": "待办", "doing": "进行中", "done": "✓ 完成"};
+var ORDER = ["工作", "学习求职", "生活"];
 
+var TASKS = [];
 var currentYear = 2026, currentMonth = 12, selectedDate = null;
+var _nextId = 11;
 
+// ---- 数据持久化 ----
+function storageKey() { return 'taskBoard_v4'; }
+
+function loadTasks() {
+  var raw = localStorage.getItem(storageKey());
+  if (raw) {
+    try { TASKS = JSON.parse(raw); } catch(e) { TASKS = JSON.parse(JSON.stringify(INITIAL_TASKS)); }
+    // 补齐 id 字段（兼容旧数据）
+    TASKS.forEach(function(t, i) { if (!t.id) t.id = String(_nextId++); });
+  } else {
+    TASKS = JSON.parse(JSON.stringify(INITIAL_TASKS));
+  }
+  _nextId = Math.max.apply(null, TASKS.map(function(t) { return parseInt(t.id)||0; }).concat([_nextId])) + 1;
+}
+
+function saveTasks() {
+  localStorage.setItem(storageKey(), JSON.stringify(TASKS));
+}
+
+function resetData() {
+  if (confirm('确定要丢弃所有本地修改，恢复为初始数据吗？')) {
+    localStorage.removeItem(storageKey());
+    location.reload();
+  }
+}
+
+// ---- 渲染 ----
+function renderAll() {
+  for (var di = 0; di < ORDER.length; di++) {
+    renderDomain(ORDER[di]);
+  }
+  updateStats();
+}
+
+function renderDomain(dm) {
+  var dmTasks = TASKS.filter(function(t) { return t.domain === dm; });
+  var done = dmTasks.filter(function(t) { return t.status === 'done'; }).length;
+  var total = dmTasks.length;
+  var pct = total ? Math.round(done/total*100) : 0;
+  var color = DOMAIN_COLOR[dm];
+
+  // 进度条
+  document.getElementById('prog-' + dm).innerHTML =
+    '<div class="prog-bar-sm"><div class="prog-fill-sm" style="width:' + pct + '%;background:' + color + '"></div></div>' +
+    '<span class="prog-text">' + done + '/' + total + '</span>';
+
+  // 卡片
+  var grid = document.getElementById('cards-' + dm);
+  if (!dmTasks.length) {
+    grid.innerHTML = '<div class="empty-hint">暂无任务，点击上方「＋ 添加」创建</div>';
+    return;
+  }
+  var h = '';
+  for (var ti = 0; ti < dmTasks.length; ti++) {
+    h += cardHTML(dmTasks[ti]);
+  }
+  grid.innerHTML = h;
+}
+
+function cardHTML(t) {
+  var sc = t.status === 'done' ? 's-done' : t.status === 'doing' ? 's-doing' : 's-todo';
+  var st = STATUS_LABEL[t.status] || t.status;
+  var imp = (t.importance === '高' ? '🔴' : t.importance === '中' ? '🟡' : '🟢') + t.importance;
+  return '<div class="task-card dm-' + t.domain + '" id="card-' + t.id + '">' +
+    '<div class="card-header">' +
+      '<button class="card-status ' + sc + '" onclick="cycleStatus('' + t.id + '')" title="点击切换状态">' + st + '</button>' +
+      '<span class="card-title">' + esc(t.title) + '</span>' +
+      '<span class="card-imp">' + imp + '</span>' +
+    '</div>' +
+    '<div class="card-body">' +
+      '<p><span class="cb-label">📍</span> ' + esc(t.background || '') + '</p>' +
+      '<p><span class="cb-label">💡</span> ' + esc(t.impact || '') + '</p>' +
+    '</div>' +
+    '<div class="card-footer">' +
+      '<span class="card-date">' + t.date + '</span>' +
+      '<div class="card-actions">' +
+        '<button class="btn-edit" onclick="openEditModal('' + t.id + '')" title="编辑">✏️</button>' +
+        '<button class="btn-del" onclick="startDelete('' + t.id + '')" title="删除">🗑️</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function updateStats() {
+  var total = TASKS.length;
+  var done = TASKS.filter(function(t) { return t.status === 'done'; }).length;
+  var todo = TASKS.filter(function(t) { return t.status === 'todo'; }).length;
+  document.getElementById('header-stats').innerHTML =
+    '<span>总计 ' + total + '</span><span>待办 ' + todo + '</span><span>已完成 ' + done + '</span>';
+}
+
+// ---- 状态切换 ----
+function cycleStatus(id) {
+  var t = findTask(id);
+  if (!t) return;
+  var order = ['todo', 'doing', 'done'];
+  var idx = order.indexOf(t.status);
+  t.status = order[(idx + 1) % 3];
+  saveTasks();
+  renderDomain(t.domain);
+  updateStats();
+}
+
+// ---- 删除（两步确认） ----
+function startDelete(id) {
+  var card = document.getElementById('card-' + id);
+  if (!card || card.classList.contains('deleting')) return;
+  card.classList.add('deleting');
+  var footer = card.querySelector('.card-footer');
+  var old = card.querySelector('.card-actions');
+  old.innerHTML = '<span class="card-del-confirm">确定删除？</span>' +
+    '<button class="btn-confirm-yes" onclick="confirmDelete('' + id + '')">删除</button>' +
+    '<button class="btn-confirm-no" onclick="cancelDelete('' + id + '')">取消</button>';
+}
+
+function cancelDelete(id) {
+  var t = findTask(id);
+  if (!t) return;
+  var card = document.getElementById('card-' + id);
+  card.classList.remove('deleting');
+  renderDomain(t.domain);
+}
+
+function confirmDelete(id) {
+  var t = findTask(id);
+  if (!t) return;
+  TASKS = TASKS.filter(function(x) { return x.id !== id; });
+  saveTasks();
+  updateStats();
+  renderDomain(t.domain);
+}
+
+// ---- 编辑弹层 ----
+function openEditModal(id) {
+  var t = findTask(id);
+  if (!t) return;
+  document.getElementById('edit-title').textContent = '✏️ 编辑任务';
+  document.getElementById('edit-mode').value = 'edit';
+  document.getElementById('edit-id').value = t.id;
+  document.getElementById('edit-task-title').value = t.title;
+  document.getElementById('edit-domain').value = t.domain;
+  document.getElementById('edit-date').value = t.date;
+  document.getElementById('edit-status').value = t.status;
+  document.getElementById('edit-importance').value = t.importance;
+  document.getElementById('edit-background').value = t.background || '';
+  document.getElementById('edit-impact').value = t.impact || '';
+  document.getElementById('edit-mask').classList.add('active');
+}
+
+function openAddModal(dm) {
+  document.getElementById('edit-title').textContent = '＋ 添加任务';
+  document.getElementById('edit-mode').value = 'add';
+  document.getElementById('edit-id').value = '';
+  document.getElementById('edit-task-title').value = '';
+  document.getElementById('edit-domain').value = dm;
+  document.getElementById('edit-date').value = getToday();
+  document.getElementById('edit-status').value = 'todo';
+  document.getElementById('edit-importance').value = '中';
+  document.getElementById('edit-background').value = '';
+  document.getElementById('edit-impact').value = '';
+  document.getElementById('edit-mask').classList.add('active');
+}
+
+function closeEditModal(e) {
+  if (e && e.target !== document.getElementById('edit-mask')) return;
+  document.getElementById('edit-mask').classList.remove('active');
+}
+
+function saveTask() {
+  var mode = document.getElementById('edit-mode').value;
+  var id = document.getElementById('edit-id').value;
+  var fields = {
+    title: document.getElementById('edit-task-title').value.trim(),
+    domain: document.getElementById('edit-domain').value,
+    date: document.getElementById('edit-date').value,
+    status: document.getElementById('edit-status').value,
+    importance: document.getElementById('edit-importance').value,
+    background: document.getElementById('edit-background').value.trim(),
+    impact: document.getElementById('edit-impact').value.trim()
+  };
+  if (!fields.title) { alert('标题不能为空'); return; }
+  if (!fields.date) { alert('日期不能为空'); return; }
+
+  if (mode === 'add') {
+    var newTask = JSON.parse(JSON.stringify(fields));
+    newTask.id = String(_nextId++);
+    TASKS.push(newTask);
+  } else {
+    var t = findTask(id);
+    if (!t) return;
+    for (var k in fields) t[k] = fields[k];
+  }
+  saveTasks();
+  updateStats();
+  renderDomain(fields.domain);
+  document.getElementById('edit-mask').classList.remove('active');
+}
+
+function findTask(id) {
+  for (var i = 0; i < TASKS.length; i++) {
+    if (TASKS[i].id === id) return TASKS[i];
+  }
+  return null;
+}
+
+// ---- 月历 JS（不变） ----
 function renderMonth() {
   var cal = buildCalendar(currentYear, currentMonth);
   document.getElementById('month-label').textContent = currentYear + '年' + currentMonth + '月';
@@ -205,11 +463,11 @@ function renderMonth() {
       var tcls = day.iso === getToday() ? 'today' : '';
       var scls = day.iso === selectedDate ? 'selected' : '';
       var bars = '';
-      for (var di2 = 0; di2 < ['工作','学习求职','生活'].length; di2++) {
-        var dm = ['工作','学习求职','生活'][di2];
+      for (var di2 = 0; di2 < ORDER.length; di2++) {
+        var dm = ORDER[di2];
         if (dayTasks[dm]) bars += '<span class="bar" style="background:' + DOMAIN_COLOR[dm] + '" title="' + dm + ':' + dayTasks[dm].length + '项"></span>';
       }
-      h += '<td class="day-cell ' + inMonth + ' ' + has + ' ' + tcls + ' ' + scls + '" data-date="' + day.iso + '" onclick="selectDay(\'' + day.iso + '\')"><span class="day-num">' + day.day + '</span><div class="bars">' + bars + '</div></td>';
+      h += '<td class="day-cell ' + inMonth + ' ' + has + ' ' + tcls + ' ' + scls + '" data-date="' + day.iso + '" onclick="selectDay('' + day.iso + '')"><span class="day-num">' + day.day + '</span><div class="bars">' + bars + '</div></td>';
     }
     h += '</tr>';
   }
@@ -259,8 +517,8 @@ function selectDay(iso) {
   de.textContent = '📅 ' + parts[0] + '年' + parseInt(parts[1]) + '月' + parseInt(parts[2]) + '日';
   var h = '';
   var any = false;
-  for (var di = 0; di < ['工作','学习求职','生活'].length; di++) {
-    var dm = ['工作','学习求职','生活'][di];
+  for (var di = 0; di < ORDER.length; di++) {
+    var dm = ORDER[di];
     var ts = tasks[dm] || [];
     for (var ti = 0; ti < ts.length; ti++) {
       any = true;
@@ -284,9 +542,16 @@ function prevMonth() { if (currentMonth===1) { currentMonth=12; currentYear--; }
 function nextMonth() { if (currentMonth===12) { currentMonth=1; currentYear++; } else { currentMonth++; } renderMonth(); }
 function goToday() { var t = getToday().split('-'); currentYear=parseInt(t[0]); currentMonth=parseInt(t[1]); selectedDate=getToday(); renderMonth(); selectDay(getToday()); }
 
-// 键盘关闭详情
-document.addEventListener('keydown', function(e) { if (e.key === 'Escape') document.getElementById('detail-mask').classList.remove('active'); });
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.getElementById('detail-mask').classList.remove('active');
+    document.getElementById('edit-mask').classList.remove('active');
+  }
+});
 
+// ---- 启动 ----
+loadTasks();
+renderAll();
 renderMonth();
 </script>
 </body>
