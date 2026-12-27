@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人任务看板</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#f3f4f6; color:#1f2937; min-height:100vh; }
+header { background:#fff; border-bottom:1px solid #e5e7eb; padding:20px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+header h1 { font-size:20px; font-weight:700; }
+.stats { display:flex; gap:16px; font-size:13px; color:#6b7280; }
+.stats span { background:#f3f4f6; padding:4px 10px; border-radius:999px; }
+main { max-width:800px; margin:24px auto; padding:0 16px; }
+.domain { margin-bottom:28px; }
+.domain-title { font-size:16px; font-weight:600; padding:6px 0 6px 12px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.count { font-size:12px; color:#9ca3af; font-weight:400; }
+.card { background:#fff; border-radius:10px; padding:18px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.card.done { opacity:.6; }
+.card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.badge { color:#fff; font-size:11px; padding:2px 8px; border-radius:999px; font-weight:600; }
+.importance { font-size:12px; color:#6b7280; }
+.card-title { font-size:15px; font-weight:600; margin-bottom:6px; }
+.meta { font-size:12px; color:#9ca3af; margin-bottom:10px; }
+.field { font-size:13px; color:#4b5563; margin-bottom:6px; line-height:1.6; }
+.label { display:inline-block; font-size:11px; color:#9ca3af; background:#f3f4f6; padding:1px 6px; border-radius:4px; margin-right:6px; font-weight:600; }
+footer { text-align:center; padding:20px; font-size:11px; color:#d1d5db; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📋 个人任务看板</h1>
+  <div class="stats">
+    <span>总计 3</span><span>待办 2</span><span>已完成 1</span>
+  </div>
+</header>
+<main><section class="domain"><h2 class="domain-title" style="border-left:4px solid #3b82f6">工作<span class="count">1</span></h2><div class="card done">
+  <div class="card-head">
+    <span class="badge" style="background:#6b7280">已完成</span>
+    <span class="importance">🔴 高</span>
+  </div>
+  <h3 class="card-title">DSH 一键同步自动化</h3>
+  <div class="meta">⏰ 2026-12-27 &nbsp;|&nbsp; 📅 2026-12-27</div>
+  <div class="field"><span class="label">背景</span>公司→家机 dsh-state 手动同步步骤多、容易出错，12-12 和 12-27 两次因运行中回写会话导致 seq 断层丢失数据。</div>
+  <div class="field"><span class="label">影响</span>每次同步省 5 分钟，杜绝运行中覆盖会话的致命 bug。</div>
+</div></section><section class="domain"><h2 class="domain-title" style="border-left:4px solid #8b5cf6">学习求职<span class="count">1</span></h2><div class="card todo">
+  <div class="card-head">
+    <span class="badge" style="background:#f59e0b">待办</span>
+    <span class="importance">🟡 中</span>
+  </div>
+  <h3 class="card-title">Agent 课程转写仓库上传</h3>
+  <div class="meta">⏰ 2026-12-28 &nbsp;|&nbsp; 📅 2026-12-27</div>
+  <div class="field"><span class="label">背景</span>手上有一套 Agent 开发课程音频，需要本地转写成文字后上传到 GitHub 仓库供后续整理成学习笔记。</div>
+  <div class="field"><span class="label">影响</span>形成可检索、可引用的知识库，面试和写作时直接调用。</div>
+</div></section><section class="domain"><h2 class="domain-title" style="border-left:4px solid #10b981">生活<span class="count">1</span></h2><div class="card todo">
+  <div class="card-head">
+    <span class="badge" style="background:#f59e0b">待办</span>
+    <span class="importance">🟢 低</span>
+  </div>
+  <h3 class="card-title">无咖啡因热饮选购</h3>
+  <div class="meta">⏰ — &nbsp;|&nbsp; 📅 2026-12-27</div>
+  <div class="field"><span class="label">背景</span>冬天想喝热饮但不想摄入咖啡因，需要找几款好喝的无咖啡因热饮（如麦茶、路易波士茶、热巧克力等）并对比口感与价格。</div>
+  <div class="field"><span class="label">影响</span>日常舒适度提升，冬天有热饮喝。</div>
+</div></section></main>
+<footer>更新于 2026-12-27 18:06 · 数据来自与 AI 的聊天记录</footer>
+</body>
+</html>
